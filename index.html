@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>🌙 Between Dates and Destinies</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Pacifico&family=Courier+Prime&display=swap" rel="stylesheet" />
+
+    <style>
+        /* Ajustes para permitir rolagem completa */
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #ff69b4, #4a90e2);
+            color: #fff;
+            font-family: 'Playfair Display', serif;
+            overflow-y: auto; /* barra aparece só quando precisa */
+            scroll-behavior: smooth;
+        }
+
+        body {
+            display: block; /* remove flex para permitir altura variável */
+        }
+
+        /* Centralização suave com margens */
+        #mensagem, #welcomeScreen, #finalPhrasePage, #finalPage {
+            margin: 40px auto;
+            max-width: 700px;
+            padding: 20px;
+        }
+
+        /* Barra de rolagem invisível mas funcional */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            transition: background 0.3s ease;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.35);
+        }
+        /* Firefox */
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+            transition: scrollbar-color 0.3s ease;
+        }
+        body:hover * {
+            scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
+        }
+
+        /* Welcome screen */
+        #welcomeScreen {
+            text-align: center;
+            z-index: 10;
+            position: relative;
+            background: transparent;
+            font-family: 'Playfair Display', serif;
+            text-shadow: 1px 1px 4px rgba(0,0,0,0.6);
+        }
+        #welcomeScreen h1 {
+            font-size: 2.4rem;
+            margin-bottom: 30px;
+            color: #fff;
+        }
+        #welcomeScreen button {
+            padding: 12px 26px;
+            font-size: 1.2rem;
+            margin: 10px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            box-shadow: 0 5px 12px rgba(0, 0, 0, 0.3);
+        }
+        #simButton {
+            background-color: #4caf50;
+            color: white;
+        }
+        #simButton:hover {
+            transform: scale(1.1);
+            box-shadow: 0 7px 14px rgba(0, 0, 0, 0.4);
+        }
+        #naoButton {
+            background-color: #f44336;
+            color: white;
+        }
+        #naoButton:hover {
+            transform: scale(1.1);
+            box-shadow: 0 7px 14px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Texto do poema */
+        #mensagem {
+            background-color: transparent !important;
+            box-shadow: none !important;
+            max-width: 100%;
+            color: #fff;
+            text-shadow:
+                0 0 7px rgba(0,0,0,0.9),
+                0 1px 3px rgba(0,0,0,0.6);
+            text-align: left;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            font-size: 1.25rem;
+            font-weight: 400;
+            letter-spacing: 0.03em;
+            font-style: normal;
+            font-family: 'Playfair Display', serif;
+            user-select: text;
+            overflow-wrap: break-word;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Destaques sutis no poema */
+        .destaque-combinado {
+            font-weight: 700;
+            font-style: italic;
+            text-decoration: underline;
+            color: #ffd700; /* dourado suave */
+            text-shadow: 0 0 10px #ffd700aa;
+        }
+        .destaque-negrito {
+            font-weight: 700;
+            color: #ffefd5; /* cor clara e quente */
+        }
+        .destaque-italico {
+            font-style: italic;
+            color: #ffe4e1;
+        }
+        .destaque-sublinhado {
+            text-decoration: underline;
+            color: #ffb6c1;
+        }
+        .destaque-caixa-alta {
+            text-transform: uppercase;
+            font-weight: 700;
+            color: #ff69b4;
+            letter-spacing: 0.1em;
+        }
+
+        /* Frase final */
+        #finalPhrasePage {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            max-width: 700px;
+            opacity: 0;
+            transition: opacity 2s ease;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.9rem;
+            line-height: 1.6;
+            padding: 0 20px;
+            text-shadow:
+                0 0 7px rgba(0,0,0,0.8),
+                0 1px 4px rgba(0,0,0,0.6);
+            color: #fff;
+            user-select: none;
+            font-weight: 600;
+            text-align: center;
+            margin: 40px auto;
+        }
+        #finalPhrasePage .heart {
+            font-size: 3.5rem;
+            color: #ff69b4;
+            animation: pulse 1.2s infinite alternate;
+            margin: 15px 0 0 0;
+            user-select: none;
+        }
+
+        /* Tela final */
+        #finalPage {
+            display: none;
+            opacity: 0;
+            transition: opacity 2s ease;
+            z-index: 10;
+            font-family: 'Pacifico', cursive;
+            color: #ff69b4;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.85);
+            text-align: center;
+            user-select: none;
+            margin: 40px auto;
+            max-width: 700px;
+            padding: 20px;
+        }
+        #finalPage h1 {
+            font-size: 3.8rem;
+            margin: 0;
+        }
+        #finalPage .heart {
+            font-size: 5.5rem;
+            margin: 20px 0;
+            animation: pulse 1.5s infinite alternate;
+        }
+        #replayButton {
+            margin-top: 20px;
+            padding: 14px 30px;
+            font-size: 1.3rem;
+            background: linear-gradient(45deg, #ff7b9c, #ff4d8c);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+            transition: all 0.4s ease;
+            animation: bounce 2s infinite alternate;
+            font-family: 'Pacifico', cursive;
+            user-select: none;
+        }
+        #replayButton:hover {
+            transform: scale(1.1) rotate(2deg);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Animações */
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-10px); }
+        }
+        @keyframes pulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.2); }
+        }
+
+        /* Corações flutuantes */
+        .floating-heart {
+            position: fixed;
+            bottom: -50px;
+            font-size: 2rem;
+            animation: floatHeart 8s infinite;
+            opacity: 0.7;
+            pointer-events: none;
+            z-index: 1;
+        }
+        @keyframes floatHeart {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 0.7;
+            }
+            50% {
+                transform: translateY(-50vh) scale(1.2);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) scale(0.8);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="welcomeScreen">
+        <h1>Are You Ready?</h1>
+        <button id="simButton">Yes</button>
+        <button id="naoButton">No</button>
+    </div>
+
+    <div id="mensagem"></div>
+
+    <div id="finalPhrasePage">
+        <p>
+            You are the only reason<br />
+            my silence turns into words. <span class="destaque-negrito">❤️</span>
+        </p>
+        <div class="heart">💖</div>
+    </div>
+
+    <div id="finalPage">
+        <h1>🌙 Between Dates and Destinies</h1>
+        <div class="heart">❤️</div>
+        <button id="replayButton">Replay the Poem</button>
+    </div>
+
+    <audio id="backgroundMusic" preload="auto">
+        <source src="Daniel Caesar ft H.E.R - Best Part.mp3" type="audio/mpeg" />
+        Your browser does not support audio.
+    </audio>
+
+    <script>
+        const welcomeScreen = document.getElementById('welcomeScreen');
+        const simButton = document.getElementById('simButton');
+        const naoButton = document.getElementById('naoButton');
+        const mensagem = document.getElementById('mensagem');
+        const finalPhrasePage = document.getElementById('finalPhrasePage');
+        const finalPage = document.getElementById('finalPage');
+        const replayButton = document.getElementById('replayButton');
+        const audio = document.getElementById('backgroundMusic');
+
+        // Texto do poema com destaques HTML
+        const fullText = `🌙 <span class="destaque-combinado">Between Dates and Destinies</span> 🌙
+
+Today is <span class="destaque-negrito">your day</span>. 🎂  
+But the one who got the gift was me,  
+the moment fate let me find you. 💫
+
+It didn’t happen suddenly,  
+but it wasn’t planned either.  
+It came <span class="destaque-italico">at the exact time</span>  
+your presence started touching me…  
+Without rush,  
+Without noise,  
+But with just enough strength  
+to change everything inside. ✨
+
+When we met,  
+I had no idea we’d come this far.  
+I thought it would be just a light chat…  
+And now look:  
+<span class="destaque-sublinhado">your smile still visits me</span>  
+even on the days you don’t appear. 💭
+
+It’s strange to say this,  
+but you’ve become the place  
+where my peace loves to live. 🕊️  
+Every part of you —  
+<span class="destaque-italico">your calm eyes</span>,  
+<span class="destaque-italico">your honest way</span>,  
+<span class="destaque-italico">even your quirks</span> —  
+feels like they were made to fit right into me. 💖
+
+Today, what I wanted most  
+was to give you a long, warm hug 🤗,  
+stay in silence by your side,  
+and look at you like someone  
+who’s simply <span class="destaque-combinado">grateful you exist</span>. 🌸
+
+But since I can’t,  
+I give you this —  
+<span class="destaque-negrito">Words made with care,</span>  
+<span class="destaque-negrito destaque-sublinhado">written with soul</span>,  
+so even from afar,  
+you can feel…  
+there’s someone here  
+who admires you  
+<span class="destaque-caixa-alta">more than words can say</span>. 📝
+
+🎉 <span class="destaque-combinado">Happy Life</span>,  
+and thank you  
+for being this beautifully rare version of you.`;
+
+        let typingInterval;
+        let displayedText = "";
+        let rawIndex = 0;
+        let i = 0;
+
+        function createHearts() {
+            const emojis = ['❤️', '💖', '💕', '🌸', '💫'];
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.classList.add('floating-heart');
+                heart.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                heart.style.left = `${Math.random() * 100}%`;
+                heart.style.animationDuration = `${5 + Math.random() * 5}s`;
+                document.body.appendChild(heart);
+
+                setTimeout(() => heart.remove(), 10000);
+            }, 800);
+        }
+
+        function startTypingMessage() {
+            mensagem.style.display = 'block';
+            displayedText = "";
+            rawIndex = 0;
+            i = 0;
+
+            // Tempo total da página do poema: 2 minutos e 35 segundos = 155000 ms
+            // Digitação deve ser mais rápida (ex: 90% desse tempo), o restante fica para leitura
+            const totalPageTime = 155000;
+            const typingTime = totalPageTime * 0.9;
+            const readingTime = totalPageTime - typingTime;
+
+            // Para o cálculo da velocidade da digitação, precisamos contar o texto sem tags HTML
+            const textWithoutTags = fullText.replace(/<[^>]*>/g, "");
+            const charCount = textWithoutTags.length;
+
+            const charDelay = typingTime / charCount;
+
+            function typeNextChar() {
+                if (i < fullText.length) {
+                    if (fullText[i] === '<') {
+                        // Se encontrar tag HTML, copiamos inteira sem delay entre caracteres internos
+                        let tagEnd = fullText.indexOf('>', i);
+                        if (tagEnd === -1) tagEnd = fullText.length - 1;
+                        displayedText += fullText.substring(i, tagEnd + 1);
+                        i = tagEnd + 1;
+                        typeNextChar();
+                    } else {
+                        displayedText += fullText[i];
+                        i++;
+                        rawIndex++;
+                        mensagem.innerHTML = displayedText;
+                        setTimeout(typeNextChar, charDelay);
+                    }
+                } else {
+                    // Após digitar, esperar o tempo restante para completar 2min35seg
+                    setTimeout(() => {
+                        mensagem.style.display = 'none';
+                        showFinalPhrasePage();
+                    }, readingTime);
+                }
+            }
+
+            typeNextChar();
+        }
+
+        function showFinalPhrasePage() {
+            finalPhrasePage.style.display = 'flex';
+            setTimeout(() => {
+                finalPhrasePage.style.opacity = 1;
+            }, 50);
+
+            // Começa a diminuir o volume da música suavemente ao longo dos 13 segundos
+            const fadeDuration = 13000; // 13 segundos
+            const fadeStep = 50; // ms
+            let volume = audio.volume;
+
+            let fadeInterval = setInterval(() => {
+                if (volume > 0) {
+                    volume -= (fadeStep / fadeDuration);
+                    if (volume < 0) volume = 0;
+                    audio.volume = volume;
+                } else {
+                    clearInterval(fadeInterval);
+                }
+            }, fadeStep);
+
+            // Após 13 segundos, troca para tela final
+            setTimeout(() => {
+                finalPhrasePage.style.opacity = 0;
+                audio.pause();
+                audio.currentTime = 0;
+                setTimeout(() => {
+                    finalPhrasePage.style.display = 'none';
+                    showFinalPage();
+                }, 1000);
+            }, fadeDuration);
+        }
+
+        function showFinalPage() {
+            finalPage.style.display = 'block';
+            setTimeout(() => {
+                finalPage.style.opacity = 1;
+            }, 50);
+        }
+
+        simButton.addEventListener('click', () => {
+            welcomeScreen.style.display = 'none';
+            audio.volume = 1;
+            audio.play().catch(e => console.warn("Autoplay blocked:", e));
+            createHearts();
+            startTypingMessage();
+        });
+
+        naoButton.addEventListener('click', () => {
+            alert('Come back when you’re ready! 😊');
+        });
+
+        replayButton.addEventListener('click', () => {
+            finalPage.style.opacity = 0;
+            setTimeout(() => {
+                finalPage.style.display = 'none';
+                finalPhrasePage.style.opacity = 0;
+                finalPhrasePage.style.display = 'none';
+                mensagem.innerHTML = '';
+                mensagem.style.display = 'none';
+                welcomeScreen.style.display = 'block';
+                audio.currentTime = 0;
+                audio.volume = 1;
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
